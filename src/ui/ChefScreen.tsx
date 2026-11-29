@@ -92,6 +92,7 @@ export function ChefScreen({ session, visible, onPause }: { session: HostSession
       else if (e.e === 'needPlate') audio.play('boing');
       else if (e.e === 'happy') audio.play('coin');
       else if (e.e === 'dropDirty') audio.play('plate');
+      else if (e.e === 'bell' && e.auto) { audio.play('bell'); viewRef.current?.ringBell(); }
     });
     const off2 = session.onEmoji((m) => { if (m.from === 'waiter') { setMsg(m); audio.play('msg'); } });
     return () => { off1(); off2(); };

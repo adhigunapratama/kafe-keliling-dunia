@@ -11,6 +11,7 @@ export const en: Record<I18nKey, string> = {
   'title.join': 'Join with Code',
   'title.joinSoon': 'For the Waiter\'s tablet',
   'title.testMode': 'Single-Device Test Mode',
+  'title.tapForMusic': 'Tap the screen to turn on music',
   'title.newGame': 'New game',
   'title.newGameConfirm': 'Start over? Your old save will be replaced.',
   'room.title': 'Café Room',

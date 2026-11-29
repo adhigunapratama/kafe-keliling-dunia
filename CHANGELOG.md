@@ -2,6 +2,40 @@
 
 Format: versi · tanggal · ringkasan. Nomor versi tampil di Pengaturan.
 
+## 0.5.1 · 2026-11-29 · Perbaikan dari uji main pertama + layar iPhone
+
+**Layar iPhone**
+
+- **iPhone (Safari) terpotong di bawah:** tinggi aplikasi sekarang memakai `100dvh`, yaitu tinggi yang benar-benar terlihat, bukan tinggi termasuk area di balik bilah alamat Safari. Layar Hasil juga memperhitungkan area aman (poni dan garis home).
+- **Layar sangat pendek (≤380px, iPhone di Safari):**
+  - Layar judul dipadatkan; tombol pengaturan, suara, bahasa, dan "Main baru" selalu terlihat.
+  - Di Layar Hasil, tombol Lanjut, Hias Kafe, dan Main lagi selalu terlihat (menempel di bawah kartu).
+  - Kolom tiket Koki dibuat lebih ringkas.
+  - Layar Ruangan, Hias Kafe, dan semua mini-game Tahap 3–5 (aduk, gulung, lipat, balik di wajan) dipadatkan supaya muat; kepala dan petunjuk mini-game lebih tipis.
+- Tes baru `tools/smoke-iphone.mjs`: meniru iPhone 13 dan iPhone kecil, lalu memeriksa semua tombol ada di dalam layar.
+
+**Perbaikan dari uji main pertama**
+
+- **Meja:** Level 1–2 sekarang punya 3 meja, dan tiap meja bisa diisi rombongan 1–2 tamu (2 kursi per meja). Piring Level 1 jadi 6. Posisi meja dihitung ulang dengan proyeksi kamera supaya gelembung tamu tidak menutupi jendela saji, meja lain, atau gelembung lain (dicek otomatis di `tests/layout.test.ts`).
+- **Ikon/gelembung:** ukurannya mengikuti zoom layar (lebih kecil di HP). Mengetuk gelembung sama dengan mengetuk pemiliknya (meja/tamu), dan jendela saji selalu bisa diketuk walau ada gelembung di dekatnya. Tombol emoji dan slot Bawaan lebih kecil di HP.
+- **Macet:**
+  - Pelayan tidak bisa berbuat apa-apa kalau sedang menuntun tamu sementara semua meja kotor. Sekarang mengetuk meja kotor atau dapur membuat tamu kembali mengantre, lalu Pelayan membereskan meja. Mengetuk tamu yang sedang dituntun membatalkan tuntunan.
+  - Piring kotor dari beberapa meja bisa dibawa sekaligus.
+  - Bel otomatis berbunyi kalau makanan menunggu di jendela saji lebih dari 20 detik.
+  - Satu error di satu frame tidak lagi menghentikan seluruh game.
+  - Kalau HP Koki pindah aplikasi atau layarnya mati, game resmi dijeda di kedua perangkat, lalu lanjut saat kembali.
+- **Mini-game di HP kecil:**
+  - Bar kematangan "Balik daging" tidak lagi tergencet hilang.
+  - Tombol "Angkat!" tidak terpotong.
+  - Talenan dan piring muat di layar.
+  - Bahan berikutnya di "Susun" selalu terlihat (grid 3 kolom, bergulir otomatis).
+- **Musik:** layar judul dan ruang tunggu punya lagu sendiri, mulai pada sentuhan pertama (aturan browser), dengan petunjuk "Ketuk layar untuk menyalakan musik". Tablet Adik sekarang juga memutar musik saat bermain.
+- **Tes baru:**
+  - `tests/fuzz.test.ts`: 300 permainan ketukan acak, lalu bot harus bisa melanjutkan.
+  - `tests/layout.test.ts`: posisi meja dan gelembung.
+  - `tools/smoke-chaos.mjs`: dua browser mengetuk acak selama satu level.
+  - `tools/smoke.mjs` diperbarui ke alur Mode Uji.
+- Level 1–2 kini 3 meja; batas bintang Level 1, 2, dan 15 disetel ulang (tes keseimbangan 15 level tetap lulus).
 ## 0.5.0 · 2026-11-22 · Tahap 5 — level 6–15, final Indonesia, Hias Kafe
 
 - **Ke-15 level bisa dimainkan.** Level baru: Argentina (empanada, asado), Australia (meat pie, pavlova — dua menu bergantian di oven), Turki (kebab, baklava — lapisan berurutan), Korea (bibimbap, tteokbokki — banyak topping, 4 meja), Arab Saudi (kabsa, mutabbaq), Tiongkok (dimsum, mi tarik — kukusan & tarik mi), Nigeria (nasi jollof, suya), Thailand (pad thai, ketan mangga), India (kari, naan), dan **Indonesia (final: nasi goreng, sate ayam, es teh manis — 3 menu, 5 meja)**.

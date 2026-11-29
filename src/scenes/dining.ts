@@ -132,7 +132,10 @@ export class DiningView extends View3D {
   }
 
   /** Cari target dari ketukan layar (titik terdekat, radius besar untuk jari kecil). */
-  pick(s: CafeState, px: number, py: number): Target | null {
+  pick(s: CafeState, px: number, py: number): Target | null { return this.pickD(s, px, py).t; }
+
+  /** Seperti pick, plus jarak ternormalisasi (0 = tepat di tengah, 1 = di tepi area ketuk). */
+  pickD(s: CafeState, px: number, py: number): { t: Target | null; d: number } {
     const cands: { t: Target; p: THREE.Vector3; r: number }[] = [];
     cands.push({ t: { k: 'pass' }, p: new THREE.Vector3(DINING.pass.x + 0.3, 1.3, DINING.pass.z), r: 1 });
     for (const tb of s.tables) cands.push({ t: { k: 'table', id: tb.id }, p: new THREE.Vector3(tb.x, 0.9, tb.z), r: 1.2 });
@@ -148,9 +151,10 @@ export class DiningView extends View3D {
       const d = Math.hypot(px - x, py - y) / (c.r * unit);
       if (d < bd) { bd = d; best = c.t; }
     }
-    return bd <= 1.25 ? best : null;
+    return { t: bd <= 1.25 ? best : null, d: bd };
   }
 
+  private bubSize = 0;
   private pxPerUnit() {
     const [x0, y0] = this.project(0, 0, 0), [x1, y1] = this.project(1, 0, -1);
     return Math.hypot(x1 - x0, y1 - y0) / Math.SQRT2;
@@ -161,6 +165,9 @@ export class DiningView extends View3D {
     const t = s.t, now = this.time;
     this.blobs.begin();
     this.bubbles.begin();
+    // ukuran gelembung mengikuti zoom adegan (kecil di HP, lebih besar di tablet)
+    const bub = Math.round(Math.max(40, Math.min(60, this.pxPerUnit() * 0.85)));
+    if (bub !== this.bubSize) { this.bubSize = bub; this.overlay.style.setProperty('--bub', bub + 'px'); }
 
     // ---------------- Pelayan
     const w = s.waiter;
@@ -246,7 +253,7 @@ export class DiningView extends View3D {
       }
       if (tb.dirty > 0 && tb.party === null) {
         const [x, y] = this.project(tb.x, 1.7, tb.z);
-        this.bubbles.put('dirty' + tb.id, x, y, icon('sparkle'), 'bubble bubble-sparkle');
+        this.bubbles.put('dirty' + tb.id, x, y, icon('sparkle'), 'bubble bubble-sparkle').dataset.target = targetKey({ k: 'table', id: tb.id });
       }
     }
     this.dirtyPlates.count = nd; this.dirtyPlates.instanceMatrix.needsUpdate = true;
@@ -269,7 +276,7 @@ export class DiningView extends View3D {
     if (ann.length) {
       const [x, y] = this.project(DINING.pass.x, 2.1, DINING.pass.z - 0.6);
       const html = `<div class="bubble-row">${icon('bell')}${ann.slice(0, 3).map((d) => `<span class="bubble-food" style="--tc:${TABLE_COLORS[s.tables[d.table].color].css}">${foodIcon(MENUS[d.menu]?.icon ?? '')}</span>`).join('')}</div>`;
-      this.bubbles.put('pass', x, y, html, 'bubble bubble-pass');
+      this.bubbles.put('pass', x, y, html, 'bubble bubble-pass').dataset.target = 'pass';
     }
 
     // ---------------- Panduan arah
@@ -309,7 +316,9 @@ export class DiningView extends View3D {
     const pc = p.patience > 0.5 ? 'p-hi' : p.patience > 0.25 ? 'p-mid' : 'p-lo';
     if (draining) cls += ' ' + pc;
     const tc = p.table >= 0 ? TABLE_COLORS[s.tables[p.table].color].css : '';
-    this.bubbles.put('party' + p.id, x, y, html, cls, tc ? `--tc:${tc}` : '');
+    const b = this.bubbles.put('party' + p.id, x, y, html, cls, tc ? `--tc:${tc}` : '');
+    // gelembung bisa diketuk = mengetuk pemiliknya (meja bila sudah duduk, rombongan bila masih antre)
+    b.dataset.target = p.state === 'leaving' ? '' : targetKey(p.table >= 0 ? { k: 'table', id: p.table } : { k: 'party', id: p.id });
   }
 
   private dotPts: P2[] = [];
@@ -357,7 +366,7 @@ function guestLook(g: Guest): PersonLook {
   return { skin: g.look.skin, hair: g.look.hair, shirt: g.look.shirt, pants: g.look.pants, hairStyle: g.look.hairStyle };
 }
 export function targetKey(t: Target) { return t.k === 'pass' ? 'pass' : `${t.k}:${t.id}`; }
-function parseTargetKey(k: string): Target | null {
+export function parseTargetKey(k: string): Target | null {
   if (k === 'pass') return { k: 'pass' };
   const [kind, id] = k.split(':');
   if (kind === 'table' || kind === 'party') return { k: kind, id: +id } as Target;

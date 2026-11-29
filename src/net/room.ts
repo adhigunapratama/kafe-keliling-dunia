@@ -32,7 +32,24 @@ export class RoomHost {
     this.room = new Store<HostRoomState>({ phase: 'lobby', level, relaxed, round: 0, paused: false, waitingPeer: false });
     this.client.onMessage((m) => this.onMessage(m));
     this.heartbeat = window.setInterval(() => { if (this.room.get().phase === 'play') this.sendState(); }, 1000);
+    document.addEventListener('visibilitychange', this.onVisibility);
   }
+
+  /**
+   * HP Koki (host) ditutup / layar mati / pindah aplikasi -> simulasi berhenti.
+   * Jeda resmi supaya tablet Adik menampilkan "Jeda" alih-alih terlihat macet; lanjut lagi saat kembali.
+   */
+  private hiddenPaused = false;
+  private onVisibility = () => {
+    const r = this.room.get();
+    if (document.hidden) {
+      if (r.phase === 'play' && !r.paused) { this.hiddenPaused = true; this.setPaused(true, false); }
+    } else if (this.hiddenPaused) {
+      this.hiddenPaused = false;
+      if (!r.waitingPeer) this.setPaused(false, false);
+      else this.autoPaused = true;
+    }
+  };
 
   get net(): Store<NetState> { return this.client.state; }
 
@@ -126,7 +143,7 @@ export class RoomHost {
   }
 
   setPaused(on: boolean, user = true) {
-    if (user) this.autoPaused = false;
+    if (user) { this.autoPaused = false; this.hiddenPaused = false; }
     if (this.session) this.session.paused = on;
     this.room.update({ paused: on });
     this.client.send({ t: 'pause', on, waiting: this.room.get().waitingPeer });
@@ -143,6 +160,7 @@ export class RoomHost {
   }
 
   close() {
+    document.removeEventListener('visibilitychange', this.onVisibility);
     this.client.send({ t: 'bye' });
     clearInterval(this.heartbeat);
     clearTimeout(this.snapTimer);

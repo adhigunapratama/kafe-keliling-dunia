@@ -7,7 +7,7 @@ export interface LevelDef {
   /** ID negara di src/data/countries.ts */
   country: string;
   menus: string[];
-  /** Jumlah meja (2–5). */
+  /** Jumlah meja (3–5). Setiap meja punya 2 kursi. */
   tables: number;
   /** Jeda kedatangan rombongan tamu (acak di antara min–max). */
   arrival: [number, number];
@@ -43,6 +43,8 @@ export const SCORING = {
   coinsPerHappy: 2,
   /** Bel dianggap "tepat waktu" bila ditekan ≤ sekian detik setelah makanan siap. */
   bellOnTime: 8,
+  /** Bila Koki lupa menekan bel, bel berbunyi sendiri setelah sekian detik supaya game tidak macet. */
+  autoBell: 20,
   /** Waktu baca menu sebelum tamu ingin memesan. */
   readMenu: 2.5,
 };
@@ -50,8 +52,8 @@ export const SCORING = {
 const L = (id: number, country: string, menus: string[], o: Omit<LevelDef, 'id' | 'country' | 'menus'>): LevelDef => ({ id, country, menus, ...o });
 
 export const LEVELS: LevelDef[] = [
-  L(1, 'amerika', ['burger', 'kentang-goreng'], { tables: 2, arrival: [16, 24], patience: { seat: 50, order: 50, food: 110 }, maxParty: 1, plates: 4, duration: 200, stars: [25, 50, 80], eatTime: 6, tutorial: true }),
-  L(2, 'italia', ['pizza', 'spaghetti'], { tables: 2, arrival: [15, 22], patience: { seat: 45, order: 45, food: 100 }, maxParty: 1, plates: 5, duration: 200, stars: [35, 70, 100], eatTime: 6 }),
+  L(1, 'amerika', ['burger', 'kentang-goreng'], { tables: 3, arrival: [15, 22], patience: { seat: 55, order: 50, food: 120 }, maxParty: 2, plates: 6, duration: 200, stars: [35, 75, 120], eatTime: 6, tutorial: true }),
+  L(2, 'italia', ['pizza', 'spaghetti'], { tables: 3, arrival: [15, 21], patience: { seat: 50, order: 50, food: 110 }, maxParty: 2, plates: 6, duration: 200, stars: [40, 80, 125], eatTime: 6 }),
   L(3, 'meksiko', ['taco', 'nachos'], { tables: 3, arrival: [15, 21], patience: { seat: 50, order: 50, food: 110 }, maxParty: 2, plates: 6, duration: 210, stars: [40, 80, 130], eatTime: 6 }),
   L(4, 'prancis', ['croissant', 'crepes'], { tables: 3, arrival: [14, 20], patience: { seat: 50, order: 50, food: 110 }, maxParty: 2, plates: 6, duration: 210, stars: [40, 85, 135], eatTime: 6 }),
   L(5, 'jepang', ['sushi', 'ramen'], { tables: 3, arrival: [14, 20], patience: { seat: 48, order: 48, food: 108 }, maxParty: 2, plates: 6, duration: 210, stars: [40, 80, 130], eatTime: 6 }),
@@ -64,7 +66,7 @@ export const LEVELS: LevelDef[] = [
   L(12, 'nigeria', ['jollof', 'suya'], { tables: 4, arrival: [13, 18], patience: { seat: 44, order: 44, food: 102 }, maxParty: 2, plates: 7, duration: 230, stars: [45, 85, 145], eatTime: 5 }),
   L(13, 'thailand', ['pad-thai', 'mango-sticky-rice'], { tables: 4, arrival: [12, 17], patience: { seat: 42, order: 42, food: 100 }, maxParty: 2, plates: 7, duration: 240, stars: [45, 80, 155], eatTime: 5 }),
   L(14, 'india', ['kari', 'naan'], { tables: 5, arrival: [12, 17], patience: { seat: 42, order: 42, food: 100 }, maxParty: 2, plates: 8, duration: 240, stars: [50, 110, 150], eatTime: 5 }),
-  L(15, 'indonesia', ['nasi-goreng', 'sate-ayam', 'es-teh-manis'], { tables: 5, arrival: [12, 17], patience: { seat: 42, order: 42, food: 100 }, maxParty: 2, plates: 8, duration: 240, stars: [50, 105, 160], eatTime: 5, final: true }),
+  L(15, 'indonesia', ['nasi-goreng', 'sate-ayam', 'es-teh-manis'], { tables: 5, arrival: [12, 17], patience: { seat: 42, order: 42, food: 100 }, maxParty: 2, plates: 8, duration: 240, stars: [50, 100, 160], eatTime: 5, final: true }),
 ];
 
 export function getLevel(id: number): LevelDef {

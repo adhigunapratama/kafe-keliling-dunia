@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'preact/hooks';
 import { HostSession } from '../game/session';
 import { addTick } from '../engine/loop';
 import { audio } from '../engine/audio';
-import { getLevel } from '../data/levels';
+import { getLevel, LEVELS } from '../data/levels';
+import { RECIPES } from '../data/recipes';
 import { getCountry } from '../data/countries';
 import { t } from '../data/i18n';
 import { coinsFor, starsFor } from '../game/sim';
@@ -53,6 +54,11 @@ export function TestModeScreen({ level, onExit, onLevel }: { level: number; onEx
 
   // kait untuk uji otomatis (tools/smoke.mjs)
   (window as unknown as { __kkd: unknown }).__kkd = { session, link, setMode };
+  // kait uji otomatis: daftar resep & pindah ke level yang memuat menu tertentu
+  Object.assign(window as unknown as Record<string, unknown>, {
+    __kkdRecipes: RECIPES,
+    __kkdGoMenu: (menu: string) => { const L2 = LEVELS.find((l) => l.menus.includes(menu)); if (L2 && L2.id !== level) onLevel(L2.id); },
+  });
 
   const pause = (p: boolean) => { session.paused = p; setPaused(p); audio.pauseMusic(p); };
 

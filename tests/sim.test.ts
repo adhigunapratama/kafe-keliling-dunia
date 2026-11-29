@@ -51,11 +51,38 @@ describe('CafeSim', () => {
     expect(sim.state.stats.happy).toBeLessThanOrEqual(getLevel(1).plates);
   });
 
-  it('tanpa bel, Pelayan tidak bisa mengambil makanan', () => {
+  it('tanpa bel, makanan baru bisa diambil setelah bel otomatis (lebih lambat, tidak macet)', () => {
+    const withBell = new CafeSim({ level: 1, seed: 3 });
+    playBot(withBell);
     const sim = new CafeSim({ level: 1, seed: 3 });
+    const pickups: number[] = [];
+    sim.on((e) => { if (e.e === 'pickup') pickups.push(sim.state.t); });
     playBot(sim, { bell: false });
-    expect(sim.state.stats.happy).toBe(0);
-    expect(sim.state.stats.angry).toBeGreaterThan(0);
+    expect(sim.state.stats.bells).toBe(0);
+    expect(sim.state.stats.bellsOnTime).toBe(0);
+    expect(sim.state.stats.happy).toBeGreaterThan(0);
+    expect(sim.state.stats.score).toBeLessThan(withBell.state.stats.score);
+  });
+
+  it('Pelayan yang menuntun tamu saat semua meja kotor tidak macet', () => {
+    const sim = new CafeSim({ level: 1, seed: 5 });
+    const s = sim.state;
+    s.tables.forEach((t) => { t.dirty = 1; }); s.clean -= s.tables.length;
+    while (!s.parties.some((p) => p.state === 'waitSeat')) sim.tick(0.05);
+    const p = s.parties.find((x) => x.state === 'waitSeat')!;
+    sim.waiterTap({ k: 'party', id: p.id });
+    for (let i = 0; i < 200; i++) sim.tick(0.05);
+    expect(s.waiter.carry).toEqual({ k: 'party', party: p.id });
+    // ketuk meja kotor -> tamu kembali mengantre, Pelayan membereskan
+    expect(sim.waiterTap({ k: 'table', id: 0 })).toBe(true);
+    for (let i = 0; i < 200; i++) sim.tick(0.05);
+    expect(p.state).toBe('waitSeat');
+    expect(s.waiter.carry).toEqual({ k: 'dirty', n: 1 });
+    // piring kotor kedua bisa ditumpuk
+    sim.waiterTap({ k: 'table', id: 1 });
+    for (let i = 0; i < 200; i++) sim.tick(0.05);
+    expect(s.waiter.carry).toEqual({ k: 'dirty', n: 2 });
+    expect(sim.plateCount()).toBe(s.totalPlates);
   });
 
   it('tidak ada game over: tamu cemberut hanya mengurangi skor sedikit, skor tidak negatif', () => {

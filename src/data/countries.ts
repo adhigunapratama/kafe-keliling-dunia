@@ -78,6 +78,9 @@ const DEFAULT_DINING: CountryDef['dining'] = {
 };
 const MAJOR_PENTA = [0, 2, 4, 7, 9];
 
+/** Musik layar judul & ruang tunggu: ceria, sedang, mudah diingat. */
+export const TITLE_MUSIC: MusicStyle = { scale: MAJOR_PENTA, root: 65, bpm: 104, bass: [1, 0, 0, 1, 0, 1, 0, 0], lead: 'triangle', swing: 0.08 };
+
 function country(id: string, flag: string, colors: string[], extra: Partial<CountryDef> = {}): CountryDef {
   return {
     id, flag, colors,
