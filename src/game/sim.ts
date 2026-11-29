@@ -167,22 +167,35 @@ export class CafeSim {
     const s = this.state, w = s.waiter;
     if (s.ended) return false;
     let dest: P2 | null = null;
-    if (target.k === 'pass') dest = DINING.pass.stand;
-    else if (target.k === 'party') {
+    if (target.k === 'pass') {
+      // sedang menuntun tamu lalu mengetuk dapur: tamu kembali menunggu di antrean
+      if (w.carry?.k === 'party') this.releaseParty();
+      dest = DINING.pass.stand;
+    } else if (target.k === 'party') {
       const p = this.party(target.id);
       if (!p) return false;
       if (p.table >= 0) return this.waiterTap({ k: 'table', id: p.table });
       if (p.state !== 'waitSeat' && p.state !== 'arriving' && p.state !== 'withWaiter') return false;
-      if (w.carry && !(w.carry.k === 'party' && w.carry.party === p.id)) { this.emit({ e: 'noop', target }); return false; }
+      if (w.carry?.k === 'party') {
+        // ketuk tamu yang sedang dituntun = batal; ketuk rombongan lain = ganti rombongan
+        const same = w.carry.party === p.id;
+        this.releaseParty();
+        if (same) { this.emit({ e: 'noop', target }); return true; }
+      }
+      if (w.carry) { this.emit({ e: 'noop', target }); return false; }
       const g = moveAt(p.guests[0].move, s.t);
       dest = [g.x - 0.75, g.z + 0.35];
     } else {
       const tb = this.table(target.id);
       if (!tb) return false;
       if (w.carry?.k === 'party') {
-        if (tb.party !== null || tb.dirty > 0) { this.emit({ e: 'noop', target }); return false; }
-        this.seatParty(w.carry.party, tb);
-        w.carry = null;
+        if (tb.party === null && tb.dirty === 0) {
+          this.seatParty(w.carry.party, tb);
+          w.carry = null;
+        } else if (tb.party === null && tb.dirty > 0) {
+          // meja kotor: tamu menunggu lagi di antrean, Pelayan membereskan meja dulu
+          this.releaseParty();
+        } else { this.emit({ e: 'noop', target }); return false; }
       }
       dest = tableStand(tb);
     }
@@ -192,6 +205,16 @@ export class CafeSim {
     w.arriveAt = moveEnd(w.move);
     this.emit({ e: 'walk', target });
     return true;
+  }
+
+  /** Lepaskan rombongan yang sedang dituntun: kembali menunggu di antrean (kesabaran tetap). */
+  private releaseParty() {
+    const w = this.state.waiter;
+    if (w.carry?.k !== 'party') return;
+    const p = this.party(w.carry.party);
+    w.carry = null;
+    if (p && p.state === 'withWaiter') { p.state = 'waitSeat'; p.stateSince = this.state.t; }
+    this.emit({ e: 'release', party: p?.id ?? -1 });
   }
 
   private seatParty(partyId: number, tb: TableS) {
@@ -277,12 +300,13 @@ export class CafeSim {
         this.emit({ e: 'order', party: p.id, table: tb.id });
         return;
       }
-      if (!p && tb.dirty > 0) {
-        w.carry = { k: 'dirty', n: tb.dirty };
-        this.emit({ e: 'collect', table: tb.id, n: tb.dirty });
-        tb.dirty = 0;
-        return;
-      }
+    }
+    // piring kotor bisa ditumpuk dari beberapa meja sekaligus
+    if ((!c || c.k === 'dirty') && !p && tb.dirty > 0) {
+      w.carry = { k: 'dirty', n: tb.dirty + (c?.k === 'dirty' ? c.n : 0) };
+      this.emit({ e: 'collect', table: tb.id, n: tb.dirty });
+      tb.dirty = 0;
+      return;
     }
     this.emit({ e: 'noop', target });
   }
@@ -346,6 +370,13 @@ export class CafeSim {
     s.t += dt;
     if (s.t >= s.duration) { s.ended = true; this.emit({ e: 'end' }); return; }
     if (s.t >= s.nextArrival) this.trySpawn();
+
+    // bel otomatis: makanan yang terlalu lama menunggu di jendela saji diumumkan sendiri
+    const stale = s.pass.filter((d) => !d.announced && s.t - d.readyAt >= SCORING.autoBell);
+    if (stale.length) {
+      stale.forEach((d) => { d.announced = true; });
+      this.emit({ e: 'bell', dishes: stale.map((d) => ({ menu: d.menu, table: d.table })), onTime: 0, auto: true });
+    }
 
     const w = s.waiter;
     if (w.goal && s.t >= w.arriveAt) { const g = w.goal; w.goal = null; this.arrive(g); }

@@ -19,9 +19,11 @@ export interface TablePlacement { color: TableColor; x: number; z: number }
 
 const P: Record<number, [number, number][]> = {
   2: [[-1.0, 0.9], [1.7, -1.0]],
-  3: [[-1.6, -1.2], [1.4, -1.0], [-0.6, 2.4]],
-  4: [[-1.6, -1.2], [1.6, -1.4], [-2.0, 2.4], [1.6, 2.2]],
-  5: [[-2.0, -1.4], [1.3, -1.6], [-2.6, 2.3], [0.6, 2.6], [3.0, 1.0]],
+  // Posisi dihitung dengan proyeksi kamera: gelembung di atas kepala tamu tidak menutupi
+  // jendela saji, meja lain, atau gelembung tamu lain (dicek di tests/layout.test.ts).
+  3: [[0.1, -3.1], [2.9, 1.8], [-2.8, 2.9]],
+  4: [[0.1, -3.1], [1.5, 0.3], [-2.9, 0.2], [-1.9, 2.9]],
+  5: [[0.3, -2.9], [1.3, -0.3], [-2.8, 0.4], [1.1, 2.1], [-2.8, 3.0]],
 };
 
 export function tableLayout(count: number): TablePlacement[] {

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { RoomGuest } from '../net/room';
 import { recallRoom, rememberRoom, roomServerUrl } from '../net/client';
 import { audio } from '../engine/audio';
-import { getCountry } from '../data/countries';
+import { getCountry, TITLE_MUSIC } from '../data/countries';
 import { getLevel } from '../data/levels';
 import { t } from '../data/i18n';
 import { useStore } from './store';
@@ -103,6 +103,14 @@ function GuestRoom({ guest, onExit }: { guest: RoomGuest; onExit: () => void }) 
   const net = useStore(guest.net);
   useWakeLock(room.phase === 'play');
   const hostGone = room.hostLeft || !net.peer;
+  // musik: lagu negara saat main (tablet Adik juga bermusik), lagu judul saat menunggu
+  useEffect(() => {
+    if (room.phase === 'play') audio.playMusic(getCountry(getLevel(room.level).country).music);
+    else if (room.phase === 'result') audio.stopMusic();
+    else audio.playMusic(TITLE_MUSIC);
+  }, [room.phase, room.level, room.round]);
+  useEffect(() => { audio.pauseMusic(room.paused); }, [room.paused]);
+  useEffect(() => () => audio.stopMusic(), []);
 
   if (room.phase === 'play' || room.phase === 'result') {
     return (

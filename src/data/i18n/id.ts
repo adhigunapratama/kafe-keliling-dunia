@@ -9,6 +9,7 @@ export const id = {
   'title.join': 'Gabung pakai Kode',
   'title.joinSoon': 'Untuk tablet Adik',
   'title.testMode': 'Mode Uji 1 Perangkat',
+  'title.tapForMusic': 'Ketuk layar untuk menyalakan musik',
   'title.newGame': 'Main baru',
   'title.newGameConfirm': 'Mulai dari awal? Simpanan lama akan ditimpa.',
   'room.title': 'Ruangan Kafe',

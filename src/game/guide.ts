@@ -7,7 +7,13 @@ import type { CafeState, Target } from './types';
 export function suggestWaiterTarget(s: CafeState): Target | null {
   const c = s.waiter.carry;
   const freeTable = () => s.tables.find((t) => t.party === null && t.dirty === 0);
-  if (c?.k === 'party') { const t = freeTable(); return t ? { k: 'table', id: t.id } : null; }
+  if (c?.k === 'party') {
+    const t = freeTable();
+    if (t) return { k: 'table', id: t.id };
+    // tidak ada meja bersih: bereskan meja kotor dulu (tamu kembali menunggu)
+    const d = s.tables.find((tb) => tb.dirty > 0 && tb.party === null);
+    return d ? { k: 'table', id: d.id } : null;
+  }
   if (c?.k === 'order' || c?.k === 'dirty') return { k: 'pass' };
   if (c?.k === 'dish') return { k: 'table', id: c.dish.table };
   const waitingParty = (id: number) => s.parties.some((p) => p.id === id && p.state === 'waitFood');

@@ -29,6 +29,8 @@ export const seretBahan: MinigameFactory = (h) => {
   let idx = 0, mistakes = 0;
   const refresh = () => {
     btns.forEach((b, id) => b.classList.toggle('next', id === items[idx]));
+    // bahan berikutnya selalu terlihat (di HP kecil kolom bahan bisa bergulir)
+    btns.get(items[idx])?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
     if (idx < items.length) h.setHint(h.t('mg.dragHint', { item: h.t(`ing.${items[idx]}`), n: idx, total: items.length }));
   };
   refresh();

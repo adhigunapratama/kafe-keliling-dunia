@@ -19,7 +19,7 @@ async function run(name, viewport) {
   await page.reload();
   await page.waitForTimeout(1500);
   await page.screenshot({ path: `${out}/${name}-1-judul.png` });
-  await page.click('.btn-continue');
+  await page.click('.test-note');
   await page.waitForTimeout(1500);
   // bot: Pelayan mengikuti panduan, Koki menyelesaikan langkah (lewat sim) kecuali tiket pertama dimainkan lewat UI
   const step = async (sec) => page.evaluate(async (sec) => {

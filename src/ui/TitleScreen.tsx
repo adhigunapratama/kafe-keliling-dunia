@@ -4,7 +4,7 @@ import { addTick } from '../engine/loop';
 import { audio } from '../engine/audio';
 import { adjustPresetByFps, guessPresetFromGpu } from '../engine/quality';
 import { LEVELS, getLevel } from '../data/levels';
-import { getCountry } from '../data/countries';
+import { getCountry, TITLE_MUSIC } from '../data/countries';
 import { t, setLang } from '../data/i18n';
 import { loadProgress, saveProgress, totalStars, EMPTY_PROGRESS } from '../game/progress';
 import { isLevelPlayable } from '../game/levelCheck';
@@ -22,6 +22,15 @@ export function TitleScreen({ onHost, onJoin, onTest }: { onHost: (level: number
   const [showSettings, setShowSettings] = useState(false);
   const [confirmNew, setConfirmNew] = useState(false);
   const [prog, setProg] = useState(loadProgress);
+  // Browser melarang suara sebelum layar disentuh: musik judul disiapkan sekarang dan
+  // langsung berbunyi pada sentuhan pertama di mana saja (lihat unlock di main.tsx).
+  const [soundReady, setSoundReady] = useState(() => audio.ctx?.state === 'running');
+  useEffect(() => {
+    audio.playMusic(TITLE_MUSIC);
+    const check = () => { if (audio.ctx?.state === 'running') setSoundReady(true); };
+    const id = window.setInterval(check, 300);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     const st = settings.get();
@@ -51,6 +60,7 @@ export function TitleScreen({ onHost, onJoin, onTest }: { onHost: (level: number
   return (
     <div class="screen title-screen">
       <div class="title-art" ref={host} />
+      {!soundReady && !s.muted && <div class="tap-music"><Icon name="sound" />{t('title.tapForMusic')}</div>}
       <div class="title-side">
         <span class="badge-pill"><Icon name="heart" /> {t('title.badge')}</span>
         <h1 class="title-h1">{t('app.title')}</h1>
@@ -66,7 +76,7 @@ export function TitleScreen({ onHost, onJoin, onTest }: { onHost: (level: number
         <button class="test-note" onClick={() => { audio.unlock(); onTest(playable); }}><Icon name="chefHat" /> + <Icon name="tray" /> {t('title.testMode')}</button>
         <div class="title-row">
           <IconBtn icon="gear" label={t('common.settings')} onClick={() => setShowSettings(true)} />
-          <IconBtn icon={s.muted ? 'soundOff' : 'sound'} label={t('common.sound')} onClick={() => { const m = !s.muted; settings.update({ muted: m }); audio.setMuted(m); }} />
+          <IconBtn icon={s.muted ? 'soundOff' : 'sound'} label={t('common.sound')} class={!soundReady && !s.muted ? 'pulse' : ''} onClick={() => { const m = !s.muted; settings.update({ muted: m }); audio.setMuted(m); }} />
           <Btn class="btn-lang" onClick={() => { const l = s.lang === 'id' ? 'en' : 'id'; settings.update({ lang: l }); setLang(l); }}>
             <b class={s.lang === 'id' ? 'on' : ''}>ID</b> · <b class={s.lang === 'en' ? 'on' : ''}>EN</b>
           </Btn>

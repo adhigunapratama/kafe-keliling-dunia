@@ -2,6 +2,28 @@
 
 Format: versi · tanggal · ringkasan. Nomor versi tampil di Pengaturan.
 
+## 0.2.1 · 2026-11-29 · Perbaikan dari uji main pertama
+
+- **Meja:** Level 1–2 sekarang punya 3 meja, dan tiap meja bisa diisi rombongan 1–2 tamu (2 kursi per meja). Piring Level 1 jadi 6. Posisi meja dihitung ulang dengan proyeksi kamera supaya gelembung tamu tidak menutupi jendela saji, meja lain, atau gelembung lain (dicek otomatis di `tests/layout.test.ts`).
+- **Ikon/gelembung:** ukurannya mengikuti zoom layar (lebih kecil di HP). Mengetuk gelembung sama dengan mengetuk pemiliknya (meja/tamu), dan jendela saji selalu bisa diketuk walau ada gelembung di dekatnya. Tombol emoji dan slot Bawaan lebih kecil di HP.
+- **Macet:**
+  - Pelayan tidak bisa berbuat apa-apa kalau sedang menuntun tamu sementara semua meja kotor. Sekarang mengetuk meja kotor atau dapur membuat tamu kembali mengantre, lalu Pelayan membereskan meja. Mengetuk tamu yang sedang dituntun membatalkan tuntunan.
+  - Piring kotor dari beberapa meja bisa dibawa sekaligus.
+  - Bel otomatis berbunyi kalau makanan menunggu di jendela saji lebih dari 20 detik.
+  - Satu error di satu frame tidak lagi menghentikan seluruh game.
+  - Kalau HP Koki pindah aplikasi atau layarnya mati, game resmi dijeda di kedua perangkat, lalu lanjut saat kembali.
+- **Mini-game di HP kecil:**
+  - Bar kematangan "Balik daging" tidak lagi tergencet hilang.
+  - Tombol "Angkat!" tidak terpotong.
+  - Talenan dan piring muat di layar.
+  - Bahan berikutnya di "Susun" selalu terlihat (grid 3 kolom, bergulir otomatis).
+- **Musik:** layar judul dan ruang tunggu punya lagu sendiri, mulai pada sentuhan pertama (aturan browser), dengan petunjuk "Ketuk layar untuk menyalakan musik". Tablet Adik sekarang juga memutar musik saat bermain.
+- **Tes baru:**
+  - `tests/fuzz.test.ts`: 300 permainan ketukan acak, lalu bot harus bisa melanjutkan.
+  - `tests/layout.test.ts`: posisi meja dan gelembung.
+  - `tools/smoke-chaos.mjs`: dua browser mengetuk acak selama satu level.
+  - `tools/smoke.mjs` diperbarui ke alur Mode Uji.
+
 ## 0.2.0 · 2026-11-22 · Tahap 2 — main berdua
 
 - Server ruangan Cloudflare Worker + Durable Object (`KafeRoom`, backend SQLite, WebSocket Hibernation API, ping/pong otomatis tanpa membangunkan objek, kedaluwarsa otomatis setelah 2 jam tidak aktif).

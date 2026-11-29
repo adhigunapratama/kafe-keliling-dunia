@@ -112,6 +112,7 @@ export interface CafeState {
 export type SimEvent =
   | { e: 'arrive'; party: number }
   | { e: 'greet'; party: number }
+  | { e: 'release'; party: number }
   | { e: 'seated'; party: number; table: number }
   | { e: 'wantOrder'; party: number; table: number }
   | { e: 'order'; party: number; table: number }
@@ -119,7 +120,7 @@ export type SimEvent =
   | { e: 'step'; ticket: number }
   | { e: 'dishReady'; dish: number; menu: string }
   | { e: 'needPlate' }
-  | { e: 'bell'; dishes: { menu: string; table: number }[]; onTime: number }
+  | { e: 'bell'; dishes: { menu: string; table: number }[]; onTime: number; auto?: boolean }
   | { e: 'pickup'; dish: number }
   | { e: 'served'; table: number; menu: string }
   | { e: 'wrong'; table: number }

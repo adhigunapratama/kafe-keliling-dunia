@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { DiningView } from '../scenes/dining';
+import { DiningView, parseTargetKey } from '../scenes/dining';
 import { addTick } from '../engine/loop';
 import { audio, vibrate } from '../engine/audio';
 import { suggestWaiterTarget } from '../game/guide';
@@ -39,6 +39,8 @@ export function WaiterScreen({ link, level, visible, onPause }: { link: WaiterLi
     view.insets = { left: 20, right: 20, top: 64, bottom: 0 };
     view.fit();
     viewRef.current = view;
+    // kait uji otomatis (tidak dipakai saat bermain)
+    Object.assign(window as unknown as Record<string, unknown>, { __kkdWaiterView: view, __kkdSuggest: suggestWaiterTarget });
     const stop = addTick((dt) => {
       if (!visRef.current) return;
       const s = link.getState();
@@ -53,7 +55,12 @@ export function WaiterScreen({ link, level, visible, onPause }: { link: WaiterLi
       const s = link.getState();
       if (!s || (e.target as HTMLElement).closest('button')) return;
       const r = el.getBoundingClientRect();
-      const tg = view.pick(s, e.clientX - r.left, e.clientY - r.top);
+      // gelembung yang diketuk mewakili pemiliknya
+      const bubble = (e.target as HTMLElement).closest('[data-target]') as HTMLElement | null;
+      const near = view.pickD(s, e.clientX - r.left, e.clientY - r.top);
+      // jendela saji selalu menang bila ketukan jelas di atasnya (tidak boleh tertutup gelembung)
+      const passFirst = near.t?.k === 'pass' && near.d < 0.75;
+      const tg = (!passFirst && bubble?.dataset.target && parseTargetKey(bubble.dataset.target)) || near.t;
       if (tg) { link.send({ t: 'tap', target: tg }); }
     };
     el.addEventListener('pointerdown', onDown);
