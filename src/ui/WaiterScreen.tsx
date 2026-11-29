@@ -46,8 +46,10 @@ export function WaiterScreen({ link, level, visible, onPause, decor }: { link: W
     viewRef.current = view;
     // kait uji otomatis (tidak dipakai saat bermain)
     Object.assign(window as unknown as Record<string, unknown>, { __kkdWaiterView: view, __kkdSuggest: suggestWaiterTarget });
+    let pausedDrawn = false;
     const stop = addTick((dt) => {
       if (!visRef.current) return;
+      if (link.isPaused?.()) { if (pausedDrawn) return; pausedDrawn = true; } else pausedDrawn = false;
       const s = link.getState();
       if (!s) return;
       const tut = tutorialHint(s);
