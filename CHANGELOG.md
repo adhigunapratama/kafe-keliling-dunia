@@ -2,6 +2,15 @@
 
 Format: versi · tanggal · ringkasan. Nomor versi tampil di Pengaturan.
 
+## 0.2.2 · 2026-11-29 · Layar iPhone
+
+- **iPhone (Safari) terpotong di bawah:** tinggi aplikasi sekarang memakai `100dvh`, yaitu tinggi yang benar-benar terlihat, bukan tinggi termasuk area di balik bilah alamat Safari. Layar Hasil juga memperhitungkan area aman (poni dan garis home).
+- **Layar sangat pendek (≤380px, iPhone di Safari):**
+  - Layar judul dipadatkan; tombol pengaturan, suara, bahasa, dan "Main baru" selalu terlihat.
+  - Di Layar Hasil, tombol Lanjut, Hias Kafe, dan Main lagi selalu terlihat (menempel di bawah kartu).
+  - Kolom tiket Koki dibuat lebih ringkas.
+- Tes baru `tools/smoke-iphone.mjs`: meniru iPhone 13 dan iPhone kecil, lalu memeriksa semua tombol ada di dalam layar.
+
 ## 0.2.1 · 2026-11-29 · Perbaikan dari uji main pertama
 
 - **Meja:** Level 1–2 sekarang punya 3 meja, dan tiap meja bisa diisi rombongan 1–2 tamu (2 kursi per meja). Piring Level 1 jadi 6. Posisi meja dihitung ulang dengan proyeksi kamera supaya gelembung tamu tidak menutupi jendela saji, meja lain, atau gelembung lain (dicek otomatis di `tests/layout.test.ts`).

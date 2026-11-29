@@ -18,8 +18,11 @@
   --safe-b: env(safe-area-inset-bottom, 0px);
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: var(--sky); color: var(--ink); font-family: var(--font); font-weight: 800; overscroll-behavior: none; }
+html, body { margin: 0; height: 100%; overflow: hidden; position: relative; background: var(--sky); color: var(--ink); font-family: var(--font); font-weight: 800; overscroll-behavior: none; }
 body { position: fixed; inset: 0; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: none; }
+/* Safari iPhone: 100% / 100vh termasuk area di balik bilah alamat -> bagian bawah terpotong.
+   dvh = tinggi yang benar-benar terlihat, ikut berubah saat bilah alamat muncul/hilang. */
+@supports (height: 100dvh) { html, body { height: 100dvh; } }
 #app { position: absolute; inset: 0; }
 button { font: inherit; color: inherit; touch-action: manipulation; }
 h1, h2, h3 { font-family: var(--font-title); margin: 0; line-height: 1.05; }
@@ -290,7 +293,7 @@ h1, h2, h3 { font-family: var(--font-title); margin: 0; line-height: 1.05; }
 .version { color: var(--text2); font-size: 13px; text-align: center; margin: 4px 0 0; }
 
 /* ---------- hasil ---------- */
-.result-screen { position: absolute; inset: 0; z-index: 30; background: radial-gradient(circle at 50% 30%, #FFE07A 0%, var(--yellow) 70%); display: grid; place-items: center; padding: 10px; overflow: hidden; }
+.result-screen { position: absolute; inset: 0; z-index: 30; background: radial-gradient(circle at 50% 30%, #FFE07A 0%, var(--yellow) 70%); display: grid; place-items: center; padding: calc(10px + var(--safe-t)) calc(10px + var(--safe-r)) calc(12px + var(--safe-b)) calc(10px + var(--safe-l)); overflow: hidden; }
 .confetti { position: absolute; inset: 0; pointer-events: none; }
 .confetti i { position: absolute; top: -20px; width: 12px; height: 18px; border-radius: 3px; animation: fall linear infinite; border: 2px solid rgba(43,35,64,.3); }
 .result-card { position: relative; width: min(620px, 100%); max-height: 100%; overflow-y: auto; background: #fff; border: 4px solid var(--ink); border-radius: 30px; padding: 14px 20px 18px; box-shadow: 0 10px 0 var(--yellow-d); display: flex; flex-direction: column; align-items: center; gap: 8px; animation: popin .45s cubic-bezier(.3,1.4,.6,1); }
@@ -309,7 +312,7 @@ h1, h2, h3 { font-family: var(--font-title); margin: 0; line-height: 1.05; }
 .result-badge .icon { width: 26px; height: 26px; }
 .result-coins { display: flex; align-items: center; gap: 6px; font-family: var(--font-title); font-size: 24px; }
 .result-coins .icon { width: 34px; height: 34px; }
-.result-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 4px; }
+.result-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 4px; position: sticky; bottom: -18px; background: #fff; padding: 6px 0 4px; z-index: 2; width: 100%; }
 
 /* ---------- lain-lain ---------- */
 .tap-music { position: absolute; left: calc(14px + var(--safe-l, 0px)); top: calc(12px + var(--safe-t)); z-index: 5; display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,.92); border: 3px solid var(--ink); border-radius: 18px; padding: 6px 14px; font-weight: 900; font-size: 15px; pointer-events: none; animation: bob 1.2s infinite; }
@@ -451,3 +454,36 @@ h1, h2, h3 { font-family: var(--font-title); margin: 0; line-height: 1.05; }
 .test-note { border: 0; background: transparent; cursor: pointer; padding: 6px 0; min-height: 44px; font: inherit; font-weight: 800; }
 .wait-text { color: var(--text2); }
 .net-play { position: absolute; inset: 0; }
+
+/* ---------- layar sangat pendek: iPhone di Safari (sekitar 320–380px) ---------- */
+@media (max-height: 380px) {
+  .title-side .badge-pill, .title-sub, .test-note { display: none; }
+  .title-h1 { font-size: 28px; }
+  .title-side { gap: 6px; padding-bottom: calc(6px + var(--safe-b)); }
+  .title-side .btn-big { min-height: 50px; padding-top: 4px; padding-bottom: 4px; }
+  .title-row { margin-top: 0; }
+  .title-row .btn-icon, .title-row .btn { min-height: 44px; }
+  .title-row { flex-wrap: nowrap; gap: 6px; }
+  .tap-music { font-size: 12px; padding: 4px 10px; max-width: calc(50vw - 60px); }
+  .tap-music .icon { width: 18px; height: 18px; flex: none; }
+  .title-row .btn-icon { width: 44px; min-width: 44px; padding: 0; }
+  .title-row .btn-small, .title-row .btn-lang { padding: 0 10px; font-size: 14px; white-space: nowrap; }
+  .result-card { padding: 8px 14px 12px; gap: 4px; border-radius: 22px; }
+  .result-stars .icon { width: 40px; height: 40px; }
+  .result-stars .icon:nth-child(2) { width: 50px; height: 50px; translate: 0 -6px; }
+  .result-card h1 { font-size: 26px; }
+  .result-card .pill-love { display: none; }
+  .result-stats { gap: 6px; }
+  .result-stats div { flex-direction: row; justify-content: center; gap: 6px; padding: 4px; border-radius: 12px; }
+  .result-stats .icon { width: 22px; height: 22px; }
+  .result-stats b { font-size: 20px; }
+  .result-stats small { font-size: 11px; }
+  .result-coins { font-size: 18px; } .result-coins .icon { width: 24px; height: 24px; }
+  .result-badge { font-size: 13px; padding: 2px 10px; }
+  .result-actions .btn { min-height: 48px; }
+  .result-actions { bottom: -12px; padding: 4px 0 2px; }
+  .ticket-col { top: calc(58px + var(--safe-t)); bottom: calc(80px + var(--safe-b)); gap: 6px; }
+  .ticket { min-height: 54px; padding: 4px 6px 6px 13px; }
+  .ticket .food-icon { width: 30px; height: 30px; }
+  .plates-card { padding: 4px 10px; gap: 6px; }
+}
