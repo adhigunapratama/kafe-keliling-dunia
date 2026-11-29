@@ -60,7 +60,7 @@ for (const [st, step, menu, name] of [['talenan', 0, 'burger', 'potong'], ['pang
 await chef.evaluate(() => { const { session } = window.__kkdHost; session.sim.state.sink = 2; session.sim.state.clean -= 2; });
 await chef.waitForTimeout(300);
 const sink = await chef.$('[data-station="wastafel"]'); if (sink) { await sink.click({ force: true }); await chef.waitForSelector('.mg-panel'); await chef.waitForTimeout(700); await audit(chef, '6-mg-cuci'); await chef.click('.mg-close', { force: true }); }
-await chef.evaluate(() => { const s = window.__kkdHost.session.sim.state; s.t = s.duration - 0.5; });
+await chef.evaluate(() => { const s = window.__kkdHost.session.sim.state; s.tutorial = false; s.t = s.duration - 0.5; });
 await chef.waitForSelector('.result-card', { timeout: 15000 }); await chef.waitForTimeout(2500); await audit(chef, '7-hasil-koki');
 await waiter.waitForSelector('.result-card', { timeout: 15000 }); await waiter.waitForTimeout(2500); await audit(waiter, '7-hasil-pelayan');
 console.log(errors.length ? errors.join('\n') : 'no errors');

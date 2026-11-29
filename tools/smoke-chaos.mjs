@@ -32,7 +32,7 @@ await chef.waitForSelector('.role-waiter:not(.dim)', { timeout: 10000 });
 await chef.click('.start-btn', { force: true });
 await chef.waitForSelector('.chef-screen'); await waiter.waitForSelector('.waiter-screen', { timeout: 10000 });
 // speed: sim runs at real time; we shorten the level
-await chef.evaluate(() => { const s = window.__kkdHost.session.sim.state; s.duration = 110; });
+await chef.evaluate(() => { const s = window.__kkdHost.session.sim.state; s.duration = 110; s.tutorial = false; });
 const simT = () => chef.evaluate(() => window.__kkdHost?.session?.sim.state.t ?? -1);
 let lastT = -1, stalls = 0, hidden = false;
 const t0 = Date.now();
